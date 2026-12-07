@@ -102,6 +102,7 @@ def test_csv_export_escapes_spreadsheet_formulas(client):
     assert response.status_code == 200
     assert "'=HYPERLINK" in response.text
     assert "'+SUM" in response.text
+    assert "'\\t=1+1" in response.text
 
 
 def test_login_is_rate_limited(client):
