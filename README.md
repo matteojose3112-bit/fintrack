@@ -69,6 +69,8 @@ The repository now also contains a separate FastAPI backend in `backend/` and a 
 
 The backend foundation includes authenticated APIs, registry-backed currency and instrument data, exact-minor-unit ledger primitives, portfolio-lot accounting, market-data provider interfaces, and evidence-first CSV reconciliation. Backend and frontend validation are included in GitHub Actions alongside the legacy demo tests.
 
+The API also applies a five-requests-per-minute limit to registration and login, and neutralizes spreadsheet formula prefixes in backend CSV exports. Rate limiting uses process-local memory by default; multi-instance deployments require a private shared Redis/Valkey storage URL via `RATE_LIMIT_STORAGE_URI`. These controls do not change the demo's browser-local data boundary.
+
 ### Run the new services locally
 
 ```bash
