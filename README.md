@@ -61,3 +61,29 @@ Vanilla JavaScript, HTML5, CSS3, Vite and Vitest.
 ## Documentation maintenance — 2026-11-27
 
 FinTrack remains a browser-local portfolio demo using illustrative data. Account-linked ledger calculations, exact-precision money utilities, paired transfers, recurring-rule reminders, reviewed CSV import/reconciliation, local import audit history, and spreadsheet-safe export are implemented. Production authentication, hosted user-specific persistence, live bank/brokerage feeds, market pricing, and trade execution are not provided. Recurring rules do not post transactions automatically.
+
+
+## Platform foundation (in development)
+
+The repository now also contains a separate FastAPI backend in `backend/` and a React/Vite application in `frontend/`. The original root-level JavaScript demo and its GitHub Pages deployment are intentionally retained during this transition; the new application does not silently replace the existing public demo.
+
+The backend foundation includes authenticated APIs, registry-backed currency and instrument data, exact-minor-unit ledger primitives, portfolio-lot accounting, market-data provider interfaces, and evidence-first CSV reconciliation. Backend and frontend validation are included in GitHub Actions alongside the legacy demo tests.
+
+### Run the new services locally
+
+```bash
+# Backend
+python -m venv .venv
+# Activate the environment, then:
+pip install -r backend/requirements.txt
+cd backend
+alembic upgrade head
+uvicorn app.main:app --reload
+
+# Frontend (in another terminal)
+cd frontend
+npm install
+npm run dev
+```
+
+The Render Blueprint in `render.yaml` describes a possible API, static frontend, and PostgreSQL deployment; it has not been deployed by this repository change. Review migrations and deployment configuration before using it with production data. No bank or brokerage connection, broker order execution, real-money transfer, or autonomous financial action is enabled.
