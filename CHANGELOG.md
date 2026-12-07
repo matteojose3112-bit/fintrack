@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Backend security hardening — 2026-12-07
+
+- Added five-per-minute per-client-IP rate limits to registration and login endpoints.
+- Added optional shared Redis/Valkey rate-limit storage configuration for multi-instance deployments; process-local memory remains the default.
+- Neutralized formula-prefixed user text in backend transaction CSV exports, including values preceded by whitespace.
+- Expanded regression coverage for authentication throttling, spreadsheet formula injection, and cross-account isolation of transactions, budgets, goals, summaries, and exports.
+
 ## [Unreleased] — Documentation maintenance — 2026-11-27
 
 - Reconciled current feature descriptions with the implemented browser-local finance domain and CSV workflows.
