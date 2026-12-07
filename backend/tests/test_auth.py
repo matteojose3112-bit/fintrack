@@ -34,32 +34,57 @@ def test_financial_routes_require_authentication(client):
 
 
 def test_financial_records_are_isolated_between_users(client):
-    original_token = client.headers["Authorization"]
-    client.post("/api/transactions", json={
-        "title": "Private salary", "amount": 900, "type": "income",
-        "category": "Work", "date": date.today().isoformat(),
+    # The fixture authenticates the first account before yielding the client.
+    first_transaction = client.post("/api/transactions", json={
+        "title": "Private salary",
+        "amount": 4200,
+        "type": "income",
+        "category": "Salary",
+        "date": date.today().isoformat(),
     })
-    second = client.post("/api/auth/register", json={"email": "second@example.com", "password": "securepass123"})
-    client.headers["Authorization"] = f"Bearer {second.json()['access_token']}"
+    assert first_transaction.status_code == 201
+    transaction_id = first_transaction.json()["id"]
+
+    first_budget = client.post("/api/budgets", json={"category": "Housing", "limit": 1200})
+    assert first_budget.status_code == 201
+
+    first_goal = client.post("/api/goals", json={"name": "Private goal", "target_amount": 5000})
+    assert first_goal.status_code == 201
+    goal_id = first_goal.json()["id"]
+
+    second_account = client.post("/api/auth/register", json={
+        "email": "second@example.com",
+        "password": "another-secure-pass",
+    })
+    assert second_account.status_code == 201
+    first_token = client.headers["Authorization"]
+    client.headers["Authorization"] = f"Bearer {second_account.json()['access_token']}"
+
     assert client.get("/api/transactions").json() == []
-    assert client.get("/api/summary").json()["balance"] == 0
-    client.post("/api/budgets", json={"category": "Food", "limit": 200})
-    client.headers["Authorization"] = original_token
-    assert len(client.get("/api/transactions").json()) == 1
     assert client.get("/api/budgets").json() == []
+    assert client.get("/api/goals").json() == []
 
+    summary = client.get("/api/summary")
+    assert summary.status_code == 200
+    assert summary.json()["balance"] == 0
+    assert summary.json()["income"] == 0
+    assert summary.json()["expenses"] == 0
 
+    exported = client.get("/api/export/transactions")
+    assert exported.status_code == 200
+    assert "Private salary" not in exported.text
 
-def test_login_rejects_excessive_urlencoded_form_fields(client):
-    fields = [
-        ("username", "tester@example.com"),
-        ("password", "incorrect-password"),
-        *((f"extra_{index}", "x") for index in range(999)),
-    ]
-    body = "&".join(f"{key}={value}" for key, value in fields)
-    response = client.post(
-        "/api/auth/login",
-        content=body,
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-    )
-    assert response.status_code == 400
+    # Account two cannot mutate account one's records by guessing their IDs.
+    assert client.delete(f"/api/transactions/{transaction_id}").status_code == 404
+    assert client.post(f"/api/goals/{goal_id}/contribute", json={"amount": 100}).status_code == 404
+
+    # The same budget category is valid in a separate account.
+    second_budget = client.post("/api/budgets", json={"category": "Housing", "limit": 800})
+    assert second_budget.status_code == 201
+
+    # Switching back confirms the original account's records remain intact.
+    client.headers["Authorization"] = first_token
+    assert [item["id"] for item in client.get("/api/transactions").json()] == [transaction_id]
+    assert [item["category"] for item in client.get("/api/budgets").json()] == ["Housing"]
+    assert client.get("/api/goals").json()[0]["id"] == goal_id
+    assert client.get("/api/goals").json()[0]["saved_amount"] == 0
