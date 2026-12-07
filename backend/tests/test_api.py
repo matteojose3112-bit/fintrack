@@ -97,6 +97,13 @@ def test_csv_export_escapes_spreadsheet_formulas(client):
         "category": "+SUM(1,2)",
         "date": date.today().isoformat(),
     })
+    client.post("/api/transactions", json={
+        "title": "\t=1+1",
+        "amount": 5,
+        "type": "expense",
+        "category": "Other",
+        "date": date.today().isoformat(),
+    })
 
     response = client.get("/api/export/transactions")
     assert response.status_code == 200
