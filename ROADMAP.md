@@ -59,3 +59,9 @@ The current 0.4.x domain and transaction-import milestones are implemented in th
 - [x] Confirm GitHub Pages deployment succeeded.
 - [ ] Resolve the legacy root demo dependency-install failure (`npm install` exits with `Cannot read properties of null (reading 'edgesOut')`) and rerun its tests/build. Do not mark the legacy demo job green until it completes.
 - [ ] Keep API-backed persistence, licensed investment data, and any financial execution outside the public demo until separately implemented and validated.
+
+
+### CI follow-up — 2026-12-20
+
+- [x] Move the legacy demo CI install job to Node.js 24 to use the newer npm toolchain and avoid the observed npm 10 Arborist resolver crash.
+- [ ] Confirm the next CI run completes the legacy demo dependency install, tests, audit, and build before closing the issue.
