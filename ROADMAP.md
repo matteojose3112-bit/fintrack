@@ -46,22 +46,12 @@
 - [ ] Show timestamped valuations and source attribution.
 - [ ] No brokerage execution without a separately approved design.
 
+## Maintenance review — 2026-12-20
 
-## Maintenance review — 2026-11-27
+- [x] Move the legacy demo CI install job to Node.js 24 following the npm Arborist install failure.
+- [x] Verify the legacy demo install, high-severity npm audit, tests and build in main CI run #699.
+- [x] Verify React frontend tests/build, backend compilation/SQLite migrations/tests, and PostgreSQL 16 ledger integration in the same CI run.
+- [x] Verify GitHub Pages deployment #79 completed successfully.
+- [ ] Continue to keep API-backed persistence, licensed investment data, and any financial execution outside the public demo until separately implemented and validated.
 
-The current 0.4.x domain and transaction-import milestones are implemented in the browser demo. Remaining work is clearly separated into API-backed persistence, multi-currency reporting, richer analytics, tamper-resistant server-side audit history, and investment data integration. These are future milestones, not current capabilities. No production financial integration is implied.
-
-
-## Maintenance follow-up — 2026-12-20
-
-- [x] Confirm backend tests and SQLite migrations passed in the 2026-12-19 CI run.
-- [x] Confirm React frontend tests/build and PostgreSQL 16 ledger integration passed in the same run.
-- [x] Confirm GitHub Pages deployment succeeded.
-- [ ] Resolve the legacy root demo dependency-install failure (`npm install` exits with `Cannot read properties of null (reading 'edgesOut')`) and rerun its tests/build. Do not mark the legacy demo job green until it completes.
-- [ ] Keep API-backed persistence, licensed investment data, and any financial execution outside the public demo until separately implemented and validated.
-
-
-### CI follow-up — 2026-12-20
-
-- [x] Move the legacy demo CI install job to Node.js 24 to use the newer npm toolchain and avoid the observed npm 10 Arborist resolver crash.
-- [ ] Confirm the next CI run completes the legacy demo dependency install, tests, audit, and build before closing the issue.
+The verified CI run confirms repository checks only. It does not represent a production API/database deployment, hosted financial-data integration, or live-money capability.
