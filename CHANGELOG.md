@@ -86,3 +86,13 @@
 - Confirmed GitHub Pages deployment #79 completed successfully.
 - Updated README and roadmap to replace the earlier unresolved npm-install warning with the verified result.
 - Documentation-only maintenance; no application logic, production infrastructure, secrets, or financial data were changed.
+
+
+## 2026-12-20 — CI recovery and repository maintenance
+
+- Verified the Node.js 24 legacy-demo toolchain adjustment: the complete legacy demo install, dependency audit, tests, and build passed in main-branch CI run #699.
+- Verified React frontend tests/build, backend compilation and SQLite migrations/tests, and PostgreSQL 16 ledger integration also passed in the same run.
+- Verified GitHub Pages deployment run #79 completed successfully for the same main commit.
+- Updated README and roadmap to distinguish verified CI health from production deployment and live financial integrations.
+- No financial calculations, monetary schemas, migrations, production data, credentials, or hosted services were changed.
+- Left open dependency and Aurelius foundation pull requests, including draft integration PR #12, for separate review.
