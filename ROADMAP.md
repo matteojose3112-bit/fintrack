@@ -50,3 +50,12 @@
 ## Maintenance review — 2026-11-27
 
 The current 0.4.x domain and transaction-import milestones are implemented in the browser demo. Remaining work is clearly separated into API-backed persistence, multi-currency reporting, richer analytics, tamper-resistant server-side audit history, and investment data integration. These are future milestones, not current capabilities. No production financial integration is implied.
+
+
+## Maintenance follow-up — 2026-12-20
+
+- [x] Confirm backend tests and SQLite migrations passed in the 2026-12-19 CI run.
+- [x] Confirm React frontend tests/build and PostgreSQL 16 ledger integration passed in the same run.
+- [x] Confirm GitHub Pages deployment succeeded.
+- [ ] Resolve the legacy root demo dependency-install failure (`npm install` exits with `Cannot read properties of null (reading 'edgesOut')`) and rerun its tests/build. Do not mark the legacy demo job green until it completes.
+- [ ] Keep API-backed persistence, licensed investment data, and any financial execution outside the public demo until separately implemented and validated.
