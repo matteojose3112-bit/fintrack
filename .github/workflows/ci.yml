@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - run: pip install -r backend/requirements.txt
@@ -73,7 +73,7 @@ jobs:
       POSTGRES_TEST_URL: postgresql+psycopg://postgres:postgres@localhost:5432/aurelius_test
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - run: pip install -r backend/requirements.txt
