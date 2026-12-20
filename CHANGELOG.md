@@ -13,7 +13,6 @@
 - Preserved explicit boundaries: illustrative data, local-only persistence, reminder-only recurring rules, and no live bank/brokerage or trade execution.
 - Identified hosted persistence, server-side audit history, richer analytics, and licensed investment data as future work.
 
-
 ## 0.4.8 — Account-linked transaction ledger
 - Added account selection, transaction type and date to manual transaction entry.
 - Assigned existing USD demo transactions to Main checking without discarding saved records.
@@ -42,7 +41,6 @@
 - Added tests for likely matches, financial-attribute mismatches and exact-duplicate precedence.
 
 ## 0.4.1 — Test corrections
-
 - Corrected the cash-flow expectation to reflect income minus expenses.
 - Verified recurring duplicate prevention against the advanced rule state returned after materialization.
 
@@ -58,7 +56,6 @@
 - Added escaping for commas, quotes and embedded line breaks.
 - Neutralized formula-like text cells to reduce spreadsheet formula-injection risk.
 - Added automated serializer tests for escaping, formula protection and invalid input.
-
 
 ## 0.4.0 — Financial domain foundation
 - Added validated account, category, income/expense transaction and recurring-rule models.
@@ -82,20 +79,10 @@
 - Added demo interactions for transaction creation, budgets and savings contributions.
 - Added USD/COP display toggle and sample-data disclosures.
 
+## 2026-12-20 — CI maintenance verification
 
-## 2026-12-20 — CI health review
-
-### Verified
-- Backend compilation, SQLite migrations, and backend tests passed in CI run #690.
-- React frontend tests and production build passed.
-- PostgreSQL 16 ledger integration tests passed.
-- GitHub Pages deployment completed successfully.
-
-### Follow-up
-- The legacy root demo job failed during `npm install` with `Cannot read properties of null (reading 'edgesOut')`; the legacy demo test and build steps were skipped. The cause has not yet been isolated, so no unverified workflow workaround was applied.
-
-
-## 2026-12-20 — Legacy demo CI toolchain adjustment
-
-- Updated the legacy demo CI job from Node.js 22 to Node.js 24 after the Node 22/npm 10.9.9 install failed inside npm Arborist with `edgesOut` null dereference.
-- The adjustment follows the reported npm 10 resolver issue and uses the newer npm bundled with Node 24; resolution remains pending a successful CI rerun. See [npm/cli issue #9787](https://github.com/npm/cli/issues/9787).
+- Confirmed the Node.js 24 legacy demo job completed dependency installation, high-severity npm audit, tests and production build in main CI run #699.
+- Confirmed React frontend tests/build, backend compilation and SQLite migrations/tests, and PostgreSQL 16 ledger integration all passed in the same run.
+- Confirmed GitHub Pages deployment #79 completed successfully.
+- Updated README and roadmap to replace the earlier unresolved npm-install warning with the verified result.
+- Documentation-only maintenance; no application logic, production infrastructure, secrets, or financial data were changed.
