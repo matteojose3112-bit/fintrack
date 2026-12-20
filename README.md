@@ -57,45 +57,24 @@ This frontend currently runs in demo mode with illustrative sample data persiste
 ## Technology
 Vanilla JavaScript, HTML5, CSS3, Vite and Vitest.
 
-
-## Documentation maintenance — 2026-11-27
-
-FinTrack remains a browser-local portfolio demo using illustrative data. Account-linked ledger calculations, exact-precision money utilities, paired transfers, recurring-rule reminders, reviewed CSV import/reconciliation, local import audit history, and spreadsheet-safe export are implemented. Production authentication, hosted user-specific persistence, live bank/brokerage feeds, market pricing, and trade execution are not provided. Recurring rules do not post transactions automatically.
-
-
 ## Platform foundation (in development)
 
-The repository now also contains a separate FastAPI backend in `backend/` and a React/Vite application in `frontend/`. The original root-level JavaScript demo and its GitHub Pages deployment are intentionally retained during this transition; the new application does not silently replace the existing public demo.
+The repository also contains a separate FastAPI backend in `backend/` and a React/Vite application in `frontend/`. The original root-level JavaScript demo and its GitHub Pages deployment are intentionally retained during this transition; the new application does not silently replace the existing public demo.
 
 The backend foundation includes authenticated APIs, registry-backed currency and instrument data, exact-minor-unit ledger primitives, portfolio-lot accounting, market-data provider interfaces, and evidence-first CSV reconciliation. Backend and frontend validation are included in GitHub Actions alongside the legacy demo tests.
 
-The API also applies a five-requests-per-minute limit to registration and login, and neutralizes spreadsheet formula prefixes in backend CSV exports. Rate limiting uses process-local memory by default; multi-instance deployments require a private shared Redis/Valkey storage URL via `RATE_LIMIT_STORAGE_URI`. These controls do not change the demo's browser-local data boundary.
+The API applies a five-requests-per-minute limit to registration and login endpoints. Rate limiting uses process-local memory by default; multi-instance deployments require a private shared Redis/Valkey storage URL via `RATE_LIMIT_STORAGE_URI`. These controls do not change the demo's browser-local data boundary.
 
-### Run the new services locally
+The Render Blueprint in `render.yaml` describes a possible API, static frontend, and PostgreSQL deployment; it has not been deployed by this repository change. Review migrations and deployment configuration before using them with production data. No bank or brokerage connection, broker order execution, real-money transfer, or autonomous financial action is enabled.
 
-```bash
-# Backend
-python -m venv .venv
-# Activate the environment, then:
-pip install -r backend/requirements.txt
-cd backend
-alembic upgrade head
-uvicorn app.main:app --reload
+## CI and deployment status — 2026-12-20
 
-# Frontend (in another terminal)
-cd frontend
-npm install
-npm run dev
-```
+The latest main-branch CI run (#699, commit `cc06596`) passed all four jobs:
+- Legacy demo dependency installation, high-severity npm audit, tests and production build.
+- React frontend tests and production build.
+- Backend compilation, SQLite migrations and tests.
+- PostgreSQL 16 ledger integration tests.
 
-The Render Blueprint in `render.yaml` describes a possible API, static frontend, and PostgreSQL deployment; it has not been deployed by this repository change. Review migrations and deployment configuration before using it with production data. No bank or brokerage connection, broker order execution, real-money transfer, or autonomous financial action is enabled.
+The GitHub Pages deployment (#79) also completed successfully. The earlier npm Arborist install failure was not reproduced after the legacy CI job moved to Node.js 24; the install, audit, tests and build all passed in the verified run.
 
-
-## Maintenance review — 2026-12-20
-
-The 2026-12-19 CI run passed backend compilation/migrations/tests, React frontend tests/build, and PostgreSQL 16 integration tests. The legacy root demo job stopped at dependency installation with an npm Arborist error (`Cannot read properties of null (reading 'edgesOut')`), so its tests and build did not run. GitHub Pages deployment succeeded. This is an unresolved CI/tooling issue, not a confirmed application test failure. The public demo remains illustrative and browser-local; no live bank/brokerage connection or trade execution is enabled.
-
-
-### CI toolchain adjustment — 2026-12-20
-
-The legacy demo CI job now uses Node.js 24 so its install step runs with the newer npm 11 toolchain rather than Node 22's npm 10. This targets the observed npm Arborist `edgesOut` resolver crash; the workflow must complete successfully before the issue is considered verified as resolved.
+These are CI and GitHub Pages results, not evidence of a production API/database deployment or live financial integration. The public demo remains illustrative and browser-local.
