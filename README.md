@@ -78,3 +78,8 @@ The latest main-branch CI run (#699, commit `cc06596`) passed all four jobs:
 The GitHub Pages deployment (#79) also completed successfully. The earlier npm Arborist install failure was not reproduced after the legacy CI job moved to Node.js 24; the install, audit, tests and build all passed in the verified run.
 
 These are CI and GitHub Pages results, not evidence of a production API/database deployment or live financial integration. The public demo remains illustrative and browser-local.
+
+
+### CI verification — 2026-12-20 (follow-up)
+
+The Node.js 24 adjustment is now verified on `main`. FinTrack CI run #699 passed all four jobs: legacy demo install/audit/tests/build, React frontend tests/build, backend compilation/SQLite migrations/tests, and PostgreSQL 16 ledger integration. GitHub Pages deployment run #79 also succeeded for the same main commit. This verifies the CI/toolchain issue is resolved; it does not represent a production API deployment or live financial integration.
