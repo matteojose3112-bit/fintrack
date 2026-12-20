@@ -93,3 +93,9 @@
 
 ### Follow-up
 - The legacy root demo job failed during `npm install` with `Cannot read properties of null (reading 'edgesOut')`; the legacy demo test and build steps were skipped. The cause has not yet been isolated, so no unverified workflow workaround was applied.
+
+
+## 2026-12-20 — Legacy demo CI toolchain adjustment
+
+- Updated the legacy demo CI job from Node.js 22 to Node.js 24 after the Node 22/npm 10.9.9 install failed inside npm Arborist with `edgesOut` null dereference.
+- The adjustment follows the reported npm 10 resolver issue and uses the newer npm bundled with Node 24; resolution remains pending a successful CI rerun. See [npm/cli issue #9787](https://github.com/npm/cli/issues/9787).
