@@ -89,3 +89,8 @@ npm run dev
 ```
 
 The Render Blueprint in `render.yaml` describes a possible API, static frontend, and PostgreSQL deployment; it has not been deployed by this repository change. Review migrations and deployment configuration before using it with production data. No bank or brokerage connection, broker order execution, real-money transfer, or autonomous financial action is enabled.
+
+
+## Maintenance review — 2026-12-20
+
+The 2026-12-19 CI run passed backend compilation/migrations/tests, React frontend tests/build, and PostgreSQL 16 integration tests. The legacy root demo job stopped at dependency installation with an npm Arborist error (`Cannot read properties of null (reading 'edgesOut')`), so its tests and build did not run. GitHub Pages deployment succeeded. This is an unresolved CI/tooling issue, not a confirmed application test failure. The public demo remains illustrative and browser-local; no live bank/brokerage connection or trade execution is enabled.
