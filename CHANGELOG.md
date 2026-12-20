@@ -81,3 +81,15 @@
 - Added responsive navigation and Aster-aligned dark styling.
 - Added demo interactions for transaction creation, budgets and savings contributions.
 - Added USD/COP display toggle and sample-data disclosures.
+
+
+## 2026-12-20 — CI health review
+
+### Verified
+- Backend compilation, SQLite migrations, and backend tests passed in CI run #690.
+- React frontend tests and production build passed.
+- PostgreSQL 16 ledger integration tests passed.
+- GitHub Pages deployment completed successfully.
+
+### Follow-up
+- The legacy root demo job failed during `npm install` with `Cannot read properties of null (reading 'edgesOut')`; the legacy demo test and build steps were skipped. The cause has not yet been isolated, so no unverified workflow workaround was applied.
