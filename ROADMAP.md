@@ -55,3 +55,12 @@
 - [ ] Continue to keep API-backed persistence, licensed investment data, and any financial execution outside the public demo until separately implemented and validated.
 
 The verified CI run confirms repository checks only. It does not represent a production API/database deployment, hosted financial-data integration, or live-money capability.
+
+
+### Repository maintenance — 2026-12-20
+
+- [x] Verify the Node.js 24 legacy-demo CI adjustment against a completed main-branch run.
+- [x] Verify all four CI jobs pass: legacy demo, React frontend, backend/SQLite, and PostgreSQL 16 integration.
+- [x] Verify the GitHub Pages deployment for the same main commit.
+- [ ] Review the legacy API floating-point amount issue (#6) under its currency-precision and migration acceptance criteria; do not change financial storage or migrate production data as part of routine maintenance.
+- [ ] Continue review of the open Aurelius foundation and dependency PRs. The combined release-hardening integration PR #12 remains draft; do not treat its historical CI result as approval to merge or deploy.
