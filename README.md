@@ -83,3 +83,12 @@ These are CI and GitHub Pages results, not evidence of a production API/database
 ### CI verification — 2026-12-20 (follow-up)
 
 The Node.js 24 adjustment is now verified on `main`. FinTrack CI run #699 passed all four jobs: legacy demo install/audit/tests/build, React frontend tests/build, backend compilation/SQLite migrations/tests, and PostgreSQL 16 ledger integration. GitHub Pages deployment run #79 also succeeded for the same main commit. This verifies the CI/toolchain issue is resolved; it does not represent a production API deployment or live financial integration.
+
+
+## Maintenance review — 2026-12-21
+
+- Reviewed the legacy demo boundaries and the separate FastAPI/React platform foundation, including exact-money primitives, ledger posting/reversal logic, reconciliation, portfolio-lot, and settlement modules.
+- The current `main` commit `5a48d7d` has passing CI checks for the legacy demo, React frontend, backend/SQLite tests, and PostgreSQL 16 integration; GitHub Pages deployment also passed.
+- The public demo remains illustrative and browser-local. Backend financial capabilities are development foundations, not live bank/brokerage integrations or trading functionality.
+- Open financial-feature and dependency PRs remain separate review work. No financial calculations, monetary schemas, migrations, production data, secrets, or hosted services were changed during this review.
+- Any simplification of accounting, precision, or settlement code requires dedicated domain tests and review; no financial logic was changed as routine maintenance.
