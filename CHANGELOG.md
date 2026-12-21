@@ -96,3 +96,12 @@
 - Updated README and roadmap to distinguish verified CI health from production deployment and live financial integrations.
 - No financial calculations, monetary schemas, migrations, production data, credentials, or hosted services were changed.
 - Left open dependency and Aurelius foundation pull requests, including draft integration PR #12, for separate review.
+
+
+## Maintenance review — 2026-12-21
+
+- Reviewed the legacy demo boundaries and the separate FastAPI/React platform foundation, including exact-money primitives, ledger posting/reversal logic, reconciliation, portfolio-lot, and settlement modules.
+- The current `main` commit `5a48d7d` has passing CI checks for the legacy demo, React frontend, backend/SQLite tests, and PostgreSQL 16 integration; GitHub Pages deployment also passed.
+- The public demo remains illustrative and browser-local. Backend financial capabilities are development foundations, not live bank/brokerage integrations or trading functionality.
+- Open financial-feature and dependency PRs remain separate review work. No financial calculations, monetary schemas, migrations, production data, secrets, or hosted services were changed during this review.
+- Any simplification of accounting, precision, or settlement code requires dedicated domain tests and review; no financial logic was changed as routine maintenance.
