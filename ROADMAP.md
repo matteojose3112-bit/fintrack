@@ -64,3 +64,12 @@ The verified CI run confirms repository checks only. It does not represent a pro
 - [x] Verify the GitHub Pages deployment for the same main commit.
 - [ ] Review the legacy API floating-point amount issue (#6) under its currency-precision and migration acceptance criteria; do not change financial storage or migrate production data as part of routine maintenance.
 - [ ] Continue review of the open Aurelius foundation and dependency PRs. The combined release-hardening integration PR #12 remains draft; do not treat its historical CI result as approval to merge or deploy.
+
+
+## Maintenance review — 2026-12-21
+
+- Reviewed the legacy demo boundaries and the separate FastAPI/React platform foundation, including exact-money primitives, ledger posting/reversal logic, reconciliation, portfolio-lot, and settlement modules.
+- The current `main` commit `5a48d7d` has passing CI checks for the legacy demo, React frontend, backend/SQLite tests, and PostgreSQL 16 integration; GitHub Pages deployment also passed.
+- The public demo remains illustrative and browser-local. Backend financial capabilities are development foundations, not live bank/brokerage integrations or trading functionality.
+- Open financial-feature and dependency PRs remain separate review work. No financial calculations, monetary schemas, migrations, production data, secrets, or hosted services were changed during this review.
+- Any simplification of accounting, precision, or settlement code requires dedicated domain tests and review; no financial logic was changed as routine maintenance.
