@@ -35,14 +35,16 @@ function mockApi({ online = true } = {}) {
   return requests
 }
 
-async function renderAuthenticatedApp() {
+async function renderAuthenticatedApp({ selectCurrency = true } = {}) {
   render(<App />)
   fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'tester@example.com' } })
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'securepass123' } })
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
   expect(await screen.findByText('Good to see you.')).toBeInTheDocument()
-  await screen.findByRole('option', { name: 'USD' })
-  fireEvent.change(screen.getByLabelText('Display and entry currency'), { target: { value: 'USD' } })
+  if (selectCurrency) {
+    await screen.findByRole('option', { name: 'USD' })
+    fireEvent.change(screen.getByLabelText('Display and entry currency'), { target: { value: 'USD' } })
+  }
 }
 
 describe('FinTrack application', () => {
@@ -99,7 +101,7 @@ describe('FinTrack application', () => {
 
   it('shows a clear offline message when the API cannot be reached', async () => {
     mockApi({ online: false })
-    await renderAuthenticatedApp()
+    await renderAuthenticatedApp({ selectCurrency: false })
     expect(await screen.findByText(/Backend is offline/)).toBeInTheDocument()
     expect(screen.getByText('Waiting for API')).toBeInTheDocument()
   })
