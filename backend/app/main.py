@@ -3,6 +3,7 @@ import io
 import os
 from calendar import month_abbr
 from datetime import date
+from decimal import Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,26 +19,17 @@ from .api.ledger import router as aurelius_ledger_router
 from .api.reconciliation import router as fintrack_reconciliation_router
 from .auth import create_access_token, get_current_user, hash_password, verify_password
 from .database import get_db
+from .domain.currency import DEFAULT_CURRENCY_REGISTRY
+from .domain.legacy_money import LegacyMoney, decimal_text
 from .models import Budget, Goal, Transaction, User
 from .schemas import AuthResponse, BudgetCreate, Contribution, GoalCreate, RegisterRequest, TransactionCreate, UserResponse
 
-limiter = Limiter(
-    key_func=get_remote_address,
-    storage_uri=os.getenv("RATE_LIMIT_STORAGE_URI", "memory://"),
-)
-app = FastAPI(title="FinTrack API", version="2.1.0", description="Personal finance and budgeting API")
+limiter = Limiter(key_func=get_remote_address, storage_uri=os.getenv("RATE_LIMIT_STORAGE_URI", "memory://"))
+app = FastAPI(title="FinTrack API", version="2.2.0", description="Personal finance and budgeting API")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-allowed_origins = [origin.strip() for origin in os.getenv(
-    "CORS_ORIGINS", "http://localhost:5173"
-).split(",") if origin.strip()]
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=allowed_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+allowed_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 app.include_router(aurelius_ledger_router)
 app.include_router(fintrack_reconciliation_router)
 
@@ -53,31 +45,35 @@ def auth_response(user: User):
 
 
 def csv_safe_text(value: str) -> str:
-    """Prevent spreadsheet applications from evaluating user text as formulas."""
     if value.lstrip(" \t\r\n")[:1] in {"=", "+", "-", "@"}:
         return f"'{value}"
     return value
 
 
-def serialize_transaction(t):
-    return {"id": t.id, "title": t.title, "amount": t.amount, "type": t.type, "category": t.category, "date": t.date.isoformat()}
+def serialize_transaction(item):
+    return {"id": item.id, "title": item.title, "amount": str(item.amount), "currency": item.currency,
+            "currency_resolved": item.currency is not None, "type": item.type, "category": item.category,
+            "date": item.date.isoformat()}
 
 
-def serialize_budget(b, db, user_id):
-    today = date.today()
-    start, end = month_range(today.year, today.month)
-    spent = db.query(func.coalesce(func.sum(Transaction.amount), 0)).filter(
-        Transaction.user_id == user_id,
-        Transaction.type == "expense",
-        Transaction.category == b.category,
-        Transaction.date >= start,
-        Transaction.date < end,
-    ).scalar()
-    return {"id": b.id, "category": b.category, "limit": b.limit, "spent": float(spent or 0)}
+def serialize_budget(item, db, user_id):
+    spent = None
+    if item.currency is not None:
+        today = date.today()
+        start, end = month_range(today.year, today.month)
+        rows = db.query(Transaction.amount).filter(
+            Transaction.user_id == user_id, Transaction.type == "expense",
+            Transaction.category == item.category, Transaction.currency == item.currency,
+            Transaction.date >= start, Transaction.date < end,
+        ).all()
+        spent = decimal_text(sum((Decimal(row[0]) for row in rows), Decimal(0)), item.currency)
+    return {"id": item.id, "category": item.category, "limit": str(item.limit),
+            "currency": item.currency, "spent": spent}
 
 
-def serialize_goal(g):
-    return {"id": g.id, "name": g.name, "target_amount": g.target_amount, "saved_amount": g.saved_amount}
+def serialize_goal(item):
+    return {"id": item.id, "name": item.name, "target_amount": str(item.target_amount),
+            "saved_amount": str(item.saved_amount), "currency": item.currency}
 
 
 @app.get("/")
@@ -89,6 +85,11 @@ def root():
 def health(db: Session = Depends(get_db)):
     db.execute(text("SELECT 1"))
     return {"status": "ok"}
+
+
+@app.get("/api/currencies")
+def list_currencies():
+    return [{"code": code, "exponent": exponent} for code, exponent in sorted(DEFAULT_CURRENCY_REGISTRY.current_money_units.items())]
 
 
 @app.post("/api/auth/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
@@ -122,52 +123,51 @@ def current_account(user: User = Depends(get_current_user)):
 def summary(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     today = date.today()
     start, end = month_range(today.year, today.month)
+    rows = db.query(Transaction).filter(Transaction.user_id == user.id).all()
+    unresolved_count = sum(1 for row in rows if row.currency is None)
+    grouped = {}
+    for row in rows:
+        if row.currency is not None:
+            grouped.setdefault(row.currency, []).append(row)
 
-    def totals(kind, lower=None, upper=None):
-        query = db.query(func.coalesce(func.sum(Transaction.amount), 0)).filter(
-            Transaction.user_id == user.id, Transaction.type == kind
-        )
-        if lower is not None:
-            query = query.filter(Transaction.date >= lower)
-        if upper is not None:
-            query = query.filter(Transaction.date < upper)
-        return float(query.scalar() or 0)
+    currencies = []
+    for currency, items in sorted(grouped.items()):
+        def total(kind, lower=None, upper=None):
+            selected = [x for x in items if x.type == kind and (lower is None or x.date >= lower) and (upper is None or x.date < upper)]
+            return sum((Decimal(x.amount) for x in selected), Decimal(0))
 
-    income = totals("income", start, end)
-    expenses = totals("expense", start, end)
-    all_income = totals("income")
-    all_expenses = totals("expense")
-    monthly = []
-    for offset in range(5, -1, -1):
-        month_num = today.month - offset
-        year = today.year
-        while month_num <= 0:
-            month_num += 12
-            year -= 1
-        month_start, month_end = month_range(year, month_num)
-        monthly.append({
-            "month": month_abbr[month_num],
-            "income": totals("income", month_start, month_end),
-            "expenses": totals("expense", month_start, month_end),
+        income = total("income", start, end)
+        expenses = total("expense", start, end)
+        all_income, all_expenses = total("income"), total("expense")
+        monthly = []
+        for offset in range(5, -1, -1):
+            month_num, year = today.month - offset, today.year
+            while month_num <= 0:
+                month_num += 12
+                year -= 1
+            month_start, month_end = month_range(year, month_num)
+            monthly.append({"month": month_abbr[month_num],
+                            "income": decimal_text(total("income", month_start, month_end), currency),
+                            "expenses": decimal_text(total("expense", month_start, month_end), currency)})
+        category_totals = {}
+        for item in items:
+            if item.type == "expense" and start <= item.date < end:
+                category_totals[item.category] = category_totals.get(item.category, Decimal(0)) + Decimal(item.amount)
+        categories = [{"category": name, "amount": decimal_text(value, currency)}
+                      for name, value in sorted(category_totals.items(), key=lambda pair: pair[1], reverse=True)]
+        currencies.append({
+            "currency": currency, "balance": decimal_text(all_income - all_expenses, currency),
+            "income": decimal_text(income, currency), "expenses": decimal_text(expenses, currency),
+            "savings_rate": round(max(0, (income - expenses) / income * 100), 1) if income else 0,
+            "monthly": monthly, "categories": categories,
         })
-    categories = db.query(Transaction.category, func.sum(Transaction.amount).label("amount")).filter(
-        Transaction.user_id == user.id, Transaction.type == "expense",
-        Transaction.date >= start, Transaction.date < end,
-    ).group_by(Transaction.category).order_by(func.sum(Transaction.amount).desc()).all()
-    return {
-        "balance": all_income - all_expenses,
-        "income": income,
-        "expenses": expenses,
-        "savings_rate": round(max(0, (income - expenses) / income * 100), 1) if income else 0,
-        "monthly": monthly,
-        "categories": [{"category": category, "amount": float(amount)} for category, amount in categories],
-    }
+    return {"currencies": currencies, "unresolved_transactions": unresolved_count}
 
 
 @app.get("/api/transactions")
 def list_transactions(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     items = db.query(Transaction).filter(Transaction.user_id == user.id).order_by(Transaction.date.desc(), Transaction.id.desc()).all()
-    return [serialize_transaction(t) for t in items]
+    return [serialize_transaction(item) for item in items]
 
 
 @app.post("/api/transactions", status_code=201)
@@ -194,15 +194,15 @@ def delete_transaction(transaction_id: int, db: Session = Depends(get_db), user:
 @app.get("/api/budgets")
 def list_budgets(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     items = db.query(Budget).filter(Budget.user_id == user.id).order_by(Budget.category).all()
-    return [serialize_budget(b, db, user.id) for b in items]
+    return [serialize_budget(item, db, user.id) for item in items]
 
 
 @app.post("/api/budgets", status_code=201)
 def create_budget(payload: BudgetCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    existing = db.query(Budget).filter(Budget.user_id == user.id, Budget.category == payload.category).first()
+    existing = db.query(Budget).filter(Budget.user_id == user.id, Budget.category == payload.category, Budget.currency == payload.currency).first()
     if existing:
-        raise HTTPException(409, "A budget already exists for this category")
-    item = Budget(**payload.model_dump(), user_id=user.id)
+        raise HTTPException(409, "A budget already exists for this category and currency")
+    item = Budget(category=payload.category, limit=payload.limit, currency=payload.currency, user_id=user.id)
     db.add(item)
     db.commit()
     db.refresh(item)
@@ -212,12 +212,13 @@ def create_budget(payload: BudgetCreate, db: Session = Depends(get_db), user: Us
 @app.get("/api/goals")
 def list_goals(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     items = db.query(Goal).filter(Goal.user_id == user.id).order_by(Goal.id.desc()).all()
-    return [serialize_goal(g) for g in items]
+    return [serialize_goal(item) for item in items]
 
 
 @app.post("/api/goals", status_code=201)
 def create_goal(payload: GoalCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    item = Goal(**payload.model_dump(), user_id=user.id)
+    item = Goal(user_id=user.id, name=payload.name, target_amount=payload.target_amount,
+                saved_amount=decimal_text(Decimal(0), payload.currency), currency=payload.currency)
     db.add(item)
     db.commit()
     db.refresh(item)
@@ -229,7 +230,13 @@ def contribute(goal_id: int, payload: Contribution, db: Session = Depends(get_db
     item = db.query(Goal).filter(Goal.id == goal_id, Goal.user_id == user.id).first()
     if not item:
         raise HTTPException(404, "Goal not found")
-    item.saved_amount += payload.amount
+    if item.currency is None:
+        raise HTTPException(409, "This historical goal has no currency. Assign its currency before contributing.")
+    try:
+        contribution = LegacyMoney.parse(payload.amount, item.currency)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    item.saved_amount = decimal_text(Decimal(item.saved_amount) + contribution.amount, item.currency)
     db.commit()
     db.refresh(item)
     return serialize_goal(item)
@@ -239,9 +246,11 @@ def contribute(goal_id: int, payload: Contribution, db: Session = Depends(get_db
 def export_transactions(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["Date", "Description", "Type", "Category", "Amount"])
+    writer.writerow(["Date", "Description", "Type", "Category", "Amount", "Currency"])
     items = db.query(Transaction).filter(Transaction.user_id == user.id).order_by(Transaction.date.desc()).all()
-    for transaction in items:
-        writer.writerow([transaction.date.isoformat(), csv_safe_text(transaction.title), transaction.type, csv_safe_text(transaction.category), transaction.amount])
+    for item in items:
+        writer.writerow([item.date.isoformat(), csv_safe_text(item.title), item.type, csv_safe_text(item.category),
+                         str(item.amount), item.currency or "UNRESOLVED"])
     output.seek(0)
-    return StreamingResponse(iter([output.getvalue()]), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=fintrack-transactions.csv"})
+    return StreamingResponse(iter([output.getvalue()]), media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=fintrack-transactions.csv"})

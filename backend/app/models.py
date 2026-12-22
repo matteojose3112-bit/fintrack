@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Date, Float, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import Column, Date, ForeignKey, Integer, String, Text, UniqueConstraint
 from .database import Base
 
 
@@ -14,7 +14,8 @@ class Transaction(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     title = Column(String(160), nullable=False)
-    amount = Column(Float, nullable=False)
+    amount = Column(Text, nullable=False)
+    currency = Column(String(3), nullable=True)
     type = Column(String(10), nullable=False)
     category = Column(String(80), nullable=False, default="Other")
     date = Column(Date, nullable=False)
@@ -22,11 +23,12 @@ class Transaction(Base):
 
 class Budget(Base):
     __tablename__ = "budgets"
-    __table_args__ = (UniqueConstraint("user_id", "category", name="uq_budget_user_category"),)
+    __table_args__ = (UniqueConstraint("user_id", "category", "currency", name="uq_budget_user_category_currency"),)
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     category = Column(String(80), nullable=False)
-    limit = Column(Float, nullable=False)
+    limit = Column(Text, nullable=False)
+    currency = Column(String(3), nullable=True)
 
 
 class Goal(Base):
@@ -34,8 +36,9 @@ class Goal(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     name = Column(String(120), nullable=False)
-    target_amount = Column(Float, nullable=False)
-    saved_amount = Column(Float, nullable=False, default=0)
+    target_amount = Column(Text, nullable=False)
+    saved_amount = Column(Text, nullable=False, default="0")
+    currency = Column(String(3), nullable=True)
 
 
 # Register Aurelius persistence tables on the shared metadata used by Alembic.

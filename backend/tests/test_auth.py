@@ -37,7 +37,8 @@ def test_financial_records_are_isolated_between_users(client):
     # The fixture authenticates the first account before yielding the client.
     first_transaction = client.post("/api/transactions", json={
         "title": "Private salary",
-        "amount": 4200,
+        "amount": "4200.00",
+        "currency": "USD",
         "type": "income",
         "category": "Salary",
         "date": date.today().isoformat(),
@@ -45,10 +46,10 @@ def test_financial_records_are_isolated_between_users(client):
     assert first_transaction.status_code == 201
     transaction_id = first_transaction.json()["id"]
 
-    first_budget = client.post("/api/budgets", json={"category": "Housing", "limit": 1200})
+    first_budget = client.post("/api/budgets", json={"category": "Housing", "limit": "1200.00", "currency": "USD"})
     assert first_budget.status_code == 201
 
-    first_goal = client.post("/api/goals", json={"name": "Private goal", "target_amount": 5000})
+    first_goal = client.post("/api/goals", json={"name": "Private goal", "target_amount": "5000.00", "currency": "USD"})
     assert first_goal.status_code == 201
     goal_id = first_goal.json()["id"]
 
@@ -66,9 +67,8 @@ def test_financial_records_are_isolated_between_users(client):
 
     summary = client.get("/api/summary")
     assert summary.status_code == 200
-    assert summary.json()["balance"] == 0
-    assert summary.json()["income"] == 0
-    assert summary.json()["expenses"] == 0
+    assert summary.json()["currencies"] == []
+    assert summary.json()["unresolved_transactions"] == 0
 
     exported = client.get("/api/export/transactions")
     assert exported.status_code == 200
@@ -76,10 +76,10 @@ def test_financial_records_are_isolated_between_users(client):
 
     # Account two cannot mutate account one's records by guessing their IDs.
     assert client.delete(f"/api/transactions/{transaction_id}").status_code == 404
-    assert client.post(f"/api/goals/{goal_id}/contribute", json={"amount": 100}).status_code == 404
+    assert client.post(f"/api/goals/{goal_id}/contribute", json={"amount": "100.00"}).status_code == 404
 
     # The same budget category is valid in a separate account.
-    second_budget = client.post("/api/budgets", json={"category": "Housing", "limit": 800})
+    second_budget = client.post("/api/budgets", json={"category": "Housing", "limit": "800.00", "currency": "USD"})
     assert second_budget.status_code == 201
 
     # Switching back confirms the original account's records remain intact.
@@ -87,4 +87,4 @@ def test_financial_records_are_isolated_between_users(client):
     assert [item["id"] for item in client.get("/api/transactions").json()] == [transaction_id]
     assert [item["category"] for item in client.get("/api/budgets").json()] == ["Housing"]
     assert client.get("/api/goals").json()[0]["id"] == goal_id
-    assert client.get("/api/goals").json()[0]["saved_amount"] == 0
+    assert client.get("/api/goals").json()[0]["saved_amount"] == "0.00"

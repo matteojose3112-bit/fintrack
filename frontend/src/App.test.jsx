@@ -3,42 +3,48 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import App from './App'
 
 const summary = {
-  balance: 2150,
-  income: 2500,
-  expenses: 350,
-  savings_rate: 86,
-  monthly: [],
-  categories: [{ category: 'Food', amount: 350 }],
+  currencies: [{
+    currency: 'USD', balance: '2150.00', income: '2500.00', expenses: '350.00',
+    savings_rate: 86, monthly: [],
+    categories: [{ category: 'Food', amount: '350.00' }],
+  }],
+  unresolved_transactions: 0,
 }
 const transactions = [
-  { id: 1, title: 'Groceries', amount: 350, type: 'expense', category: 'Food', date: '2026-11-02' },
+  { id: 1, title: 'Groceries', amount: '350.00', currency: 'USD', type: 'expense', category: 'Food', date: '2026-11-02' },
 ]
-const budgets = [{ id: 1, category: 'Food', limit: 500, spent: 350 }]
-const goals = [{ id: 1, name: 'Emergency fund', target_amount: 1000, saved_amount: 250 }]
+const budgets = [{ id: 1, category: 'Food', limit: '500.00', spent: '350.00', currency: 'USD' }]
+const goals = [{ id: 1, name: 'Emergency fund', target_amount: '1000.00', saved_amount: '250.00', currency: 'USD' }]
 
 function mockApi({ online = true } = {}) {
   const requests = []
   vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
     requests.push({ url, options })
     if (!online && url !== '/api/auth/login' && url !== '/api/auth/register') throw new Error('Network unavailable')
+    if (url.endsWith('/currencies')) return { ok: true, json: async () => [{ code: 'USD', exponent: 2 }, { code: 'JPY', exponent: 0 }] }
     if (url === '/api/auth/login' || url === '/api/auth/register') return { ok: true, json: async () => ({ access_token: 'test-token', token_type: 'bearer', user: { id: 1, email: 'tester@example.com' } }) }
     const data = {
       '/api/summary': summary,
       '/api/transactions': transactions,
       '/api/budgets': budgets,
       '/api/goals': goals,
+      
     }
     return { ok: true, json: async () => data[url] ?? {} }
   }))
   return requests
 }
 
-async function renderAuthenticatedApp() {
+async function renderAuthenticatedApp({ selectCurrency = true } = {}) {
   render(<App />)
   fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'tester@example.com' } })
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'securepass123' } })
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
   expect(await screen.findByText('Good to see you.')).toBeInTheDocument()
+  if (selectCurrency) {
+    await screen.findByRole('option', { name: 'USD' })
+    fireEvent.change(screen.getByLabelText('Display and entry currency'), { target: { value: 'USD' } })
+  }
 }
 
 describe('FinTrack application', () => {
@@ -48,20 +54,18 @@ describe('FinTrack application', () => {
     vi.unstubAllGlobals()
   })
 
-  it('loads dashboard metrics and recent transactions', async () => {
+  it('loads dashboard metrics and recent transactions in the selected currency', async () => {
     await renderAuthenticatedApp()
     expect(await screen.findByText('Groceries')).toBeInTheDocument()
-    expect(screen.getByText('$2,150')).toBeInTheDocument()
-    expect(screen.getByText('$2,500')).toBeInTheDocument()
+    expect(screen.getByText('$2,150.00')).toBeInTheDocument()
+    expect(screen.getByText('$2,500.00')).toBeInTheDocument()
     expect(screen.getByText('86%')).toBeInTheDocument()
   })
 
   it('filters transactions using the accessible search field', async () => {
     await renderAuthenticatedApp()
     await screen.findByText('Groceries')
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search transactions' }), {
-      target: { value: 'not found' },
-    })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search transactions' }), { target: { value: 'not found' } })
     fireEvent.click(screen.getByText('View all →'))
     expect(screen.getByText('No matching transactions found.')).toBeInTheDocument()
   })
@@ -97,7 +101,7 @@ describe('FinTrack application', () => {
 
   it('shows a clear offline message when the API cannot be reached', async () => {
     mockApi({ online: false })
-    await renderAuthenticatedApp()
+    await renderAuthenticatedApp({ selectCurrency: false })
     expect(await screen.findByText(/Backend is offline/)).toBeInTheDocument()
     expect(screen.getByText('Waiting for API')).toBeInTheDocument()
   })
