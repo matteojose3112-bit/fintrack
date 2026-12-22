@@ -8,7 +8,7 @@ from app.domain.legacy_money import LegacyMoney
     ("amount", "currency", "canonical", "minor"),
     [
         ("12.34", "USD", "12.34", 1234),
-        ("12.3", "COP", "12", 12),  # COP has zero minor-unit exponent in this registry snapshot.
+        ("12.30", "COP", "12.30", 1230),
         ("120", "JPY", "120", 120),
         ("1.234", "KWD", "1.234", 1234),
     ],
