@@ -41,7 +41,7 @@ function App() {
   const load = async () => {
     try {
       const [s, t, b, g, c] = await Promise.all([api('/summary'), api('/transactions'), api('/budgets'), api('/goals'), api('/currencies')])
-      setSummary(s); setCurrencies(c); currencyExponents = Object.fromEntries(c.map(item => [item.code, item.exponent])); setTransactions(t); setBudgets(b); setGoals(g); setApiOnline(true)
+      setSummary(s); const availableCurrencies = Array.isArray(c) ? c : []; setCurrencies(availableCurrencies); currencyExponents = Object.fromEntries(availableCurrencies.map(item => [item.code, item.exponent])); setTransactions(t); setBudgets(b); setGoals(g); setApiOnline(true)
     } catch { setApiOnline(false) }
   }
   useEffect(() => { if (user) load() }, [user])

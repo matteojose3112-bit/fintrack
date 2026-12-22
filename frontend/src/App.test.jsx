@@ -21,13 +21,14 @@ function mockApi({ online = true } = {}) {
   vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
     requests.push({ url, options })
     if (!online && url !== '/api/auth/login' && url !== '/api/auth/register') throw new Error('Network unavailable')
+    if (url.endsWith('/currencies')) return { ok: true, json: async () => [{ code: 'USD', exponent: 2 }, { code: 'JPY', exponent: 0 }] }
     if (url === '/api/auth/login' || url === '/api/auth/register') return { ok: true, json: async () => ({ access_token: 'test-token', token_type: 'bearer', user: { id: 1, email: 'tester@example.com' } }) }
     const data = {
       '/api/summary': summary,
       '/api/transactions': transactions,
       '/api/budgets': budgets,
       '/api/goals': goals,
-      '/api/currencies': [{ code: 'USD', exponent: 2 }, { code: 'JPY', exponent: 0 }],
+      
     }
     return { ok: true, json: async () => data[url] ?? {} }
   }))
@@ -40,6 +41,7 @@ async function renderAuthenticatedApp() {
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'securepass123' } })
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
   expect(await screen.findByText('Good to see you.')).toBeInTheDocument()
+  await screen.findByRole('option', { name: 'USD' })
   fireEvent.change(screen.getByLabelText('Display and entry currency'), { target: { value: 'USD' } })
 }
 
