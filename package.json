@@ -12,7 +12,7 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "vite": "^6.4.1",
+    "vite": "^8.4.5",
     "vitest": "^4.1.12"
   }
 }
