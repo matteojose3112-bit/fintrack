@@ -1,9 +1,9 @@
 {
-  "name": "fintrack-csv-studio",
+  "name": "fintrack",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A browser-based CSV inspection and cleaning tool built with vanilla JavaScript.",
+  "description": "A personal finance platform foundation for cash flow, budgeting, accounts, ledger integrity, and portfolio tracking.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
