@@ -4,6 +4,22 @@
 
 A responsive personal finance dashboard concept for cash flow, transactions, budgets, savings goals, accounts and investment holdings.
 
+## Project overview
+
+**Problem:** Personal-finance information can be fragmented across accounts and spreadsheets, making it harder to review cash flow, organize transactions, and understand balances.
+
+**Solution:** FinTrack is a finance-workspace concept with a browser-local demo for transactions, budgets, savings goals, accounts, transfers, and investment holdings. A separate FastAPI/React platform foundation explores more rigorous ledger and portfolio-accounting capabilities.
+
+**Who benefits:** Individuals who want a clearer view of their finances, and developers interested in financial-data modeling, exact monetary arithmetic, reconciliation, and ledger design.
+
+**Key features:** Cash-flow summaries; transaction management; CSV import/export; duplicate and possible-match review; recurring reminders; paired internal transfers; multi-account balances; budget and savings views; exact-minor-unit domain utilities in the platform foundation.
+
+**Technologies:** Vanilla JavaScript, HTML, CSS, Vite, Vitest, Python, FastAPI, React, PostgreSQL, and GitHub Actions.
+
+**Screenshots:** [Open the live demo](https://matteojose3112-bit.github.io/fintrack/). Dedicated screenshots are not yet committed; capture the dashboard, transaction/CSV review, and account/transfer views with illustrative data only.
+
+
+
 ## Live demo
 
 **[Open FinTrack](https://matteojose3112-bit.github.io/fintrack/)**
