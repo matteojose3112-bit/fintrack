@@ -1,5 +1,7 @@
 from datetime import date
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, StrictStr, model_validator
+
+from .domain.legacy_money import LegacyMoney
 
 
 class RegisterRequest(BaseModel):
@@ -18,9 +20,19 @@ class AuthResponse(BaseModel):
     user: UserResponse
 
 
-class TransactionCreate(BaseModel):
+class ExactAmount(BaseModel):
+    amount: StrictStr
+    currency: StrictStr
+
+    @model_validator(mode="after")
+    def validate_money(self):
+        self.currency = self.currency.upper()
+        LegacyMoney.parse(self.amount, self.currency)
+        return self
+
+
+class TransactionCreate(ExactAmount):
     title: str = Field(min_length=1, max_length=160)
-    amount: float = Field(gt=0)
     type: str
     category: str = Field(default="Other", max_length=80)
     date: date
@@ -28,13 +40,27 @@ class TransactionCreate(BaseModel):
 
 class BudgetCreate(BaseModel):
     category: str = Field(min_length=1, max_length=80)
-    limit: float = Field(gt=0)
+    limit: StrictStr
+    currency: StrictStr
+
+    @model_validator(mode="after")
+    def validate_money(self):
+        self.currency = self.currency.upper()
+        LegacyMoney.parse(self.limit, self.currency)
+        return self
 
 
 class GoalCreate(BaseModel):
     name: str = Field(min_length=1, max_length=120)
-    target_amount: float = Field(gt=0)
+    target_amount: StrictStr
+    currency: StrictStr
+
+    @model_validator(mode="after")
+    def validate_money(self):
+        self.currency = self.currency.upper()
+        LegacyMoney.parse(self.target_amount, self.currency)
+        return self
 
 
 class Contribution(BaseModel):
-    amount: float = Field(gt=0)
+    amount: StrictStr
