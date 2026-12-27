@@ -1,18 +1,15 @@
-# Project Screenshots
+# FinTrack screenshots
 
-Store approved, current screenshots of the application in this directory.
+Nine current screenshots of the FinTrack interface are stored in this directory. The images use illustrative demo data.
 
-## Suggested files
+- [ft 1.png](./ft%201.png)
+- [ft 2.png](./ft%202.png)
+- [ft 3.png](./ft%203.png)
+- [ft 4.png](./ft%204.png)
+- [ft 5.png](./ft%205.png)
+- [ft 6.png](./ft%206.png)
+- [ft 7.png](./ft%207.png)
+- [ft 8.png](./ft%208.png)
+- [ft 9 .png](./ft%209%20.png)
 
-- `01-overview.png` — primary dashboard or home screen
-- `02-workflow.png` — the main workflow or feature in action
-- `03-details.png` — a useful detail, reporting, settings, or secondary view
-
-## Screenshot guidelines
-
-- Capture the current version of the project.
-- Use clear, readable images with sensitive information removed.
-- Prefer PNG or WebP; keep file sizes reasonable.
-- Update the project's root README when screenshots are added so the images appear in the project overview.
-
-No screenshots have been added by this placeholder file alone.
+See the [root README](../../README.md) for the embedded screenshot gallery and project details.
