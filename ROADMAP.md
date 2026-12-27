@@ -73,3 +73,11 @@ The verified CI run confirms repository checks only. It does not represent a pro
 - The public demo remains illustrative and browser-local. Backend financial capabilities are development foundations, not live bank/brokerage integrations or trading functionality.
 - Open financial-feature and dependency PRs remain separate review work. No financial calculations, monetary schemas, migrations, production data, secrets, or hosted services were changed during this review.
 - Any simplification of accounting, precision, or settlement code requires dedicated domain tests and review; no financial logic was changed as routine maintenance.
+
+## Maintenance verification — 2026-12-26
+
+- [x] Verify all four FinTrack CI jobs on current `main` commit `431c17a`: legacy demo dependency audit/tests/build, React frontend tests/build, backend compilation/SQLite migrations/tests, and PostgreSQL 16 ledger integration (run #51976720373).
+- [x] Verify GitHub Pages deployment for the same commit (run #51976720479).
+- [ ] Review open financial-domain changes against the latest `main` base and exact-money acceptance criteria before merging; successful checks on an older base are not sufficient for approval.
+
+The checks cover repository code and the static browser-local demo. They do not establish a production API/database deployment or live financial integration. Financial schema and migration changes remain subject to dedicated review; no hosted data was accessed or modified.
