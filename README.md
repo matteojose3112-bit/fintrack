@@ -16,7 +16,27 @@ A responsive personal finance dashboard concept for cash flow, transactions, bud
 
 **Technologies:** Vanilla JavaScript, HTML, CSS, Vite, Vitest, Python, FastAPI, React, PostgreSQL, and GitHub Actions.
 
-**Screenshots:** [Open the live demo](https://matteojose3112-bit.github.io/fintrack/). Dedicated screenshots are not yet committed; capture the dashboard, transaction/CSV review, and account/transfer views with illustrative data only.
+## Screenshots
+
+These captures show the FinTrack interface and its finance-management workflows using illustrative demo data. Open the [screenshots folder](./docs/screenshots/) to view the image files individually.
+
+![FinTrack screenshot 1](docs/screenshots/ft%201.png)
+
+![FinTrack screenshot 2](docs/screenshots/ft%202.png)
+
+![FinTrack screenshot 3](docs/screenshots/ft%203.png)
+
+![FinTrack screenshot 4](docs/screenshots/ft%204.png)
+
+![FinTrack screenshot 5](docs/screenshots/ft%205.png)
+
+![FinTrack screenshot 6](docs/screenshots/ft%206.png)
+
+![FinTrack screenshot 7](docs/screenshots/ft%207.png)
+
+![FinTrack screenshot 8](docs/screenshots/ft%208.png)
+
+![FinTrack screenshot 9](docs/screenshots/ft%209%20.png)
 
 
 
