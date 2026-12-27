@@ -108,3 +108,9 @@ The Node.js 24 adjustment is now verified on `main`. FinTrack CI run #699 passed
 - The public demo remains illustrative and browser-local. Backend financial capabilities are development foundations, not live bank/brokerage integrations or trading functionality.
 - Open financial-feature and dependency PRs remain separate review work. No financial calculations, monetary schemas, migrations, production data, secrets, or hosted services were changed during this review.
 - Any simplification of accounting, precision, or settlement code requires dedicated domain tests and review; no financial logic was changed as routine maintenance.
+
+## CI verification — 2026-12-26
+
+The latest verified `main` commit is `431c17a` (`docs: strengthen README project presentation`). FinTrack CI run [#51976720373](https://github.com/matteojose3112-bit/fintrack/actions/runs/51976720373) passed all four jobs: legacy demo install/audit/tests/build, React frontend tests/build, backend compilation/SQLite migrations/tests, and PostgreSQL 16 ledger integration. GitHub Pages deployment [#51976720479](https://github.com/matteojose3112-bit/fintrack/actions/runs/51976720479) also succeeded for the same commit.
+
+This verifies repository checks and the static demo deployment only. It does not verify a production API/database deployment, live bank or brokerage connections, or any real-money capability. Open financial-domain pull requests remain separate review items; no financial schema, migration, or hosted data was changed during this maintenance review.
