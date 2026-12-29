@@ -99,8 +99,8 @@ No financial calculations, monetary schemas, migrations, production data, creden
 
 ## Repository maintenance follow-up — 2026-12-29
 
-- [x] Verify latest `main` commit `01bbacbf8efbcd35bfb34b629920eea7fa273b7b` with all four CI jobs passing in [run #745](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157414).
-- [x] Verify GitHub Pages deployment [run #107](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157434) succeeded for the same commit.
+- [x] Verify latest `main` commit `57b1de57d6f64ebabcdc28296d23356854e5a655` with all four CI jobs passing in [run #749](https://github.com/matteojose3112-bit/fintrack/actions/runs/52522912254).
+- [x] Verify GitHub Pages deployment [run #111](https://github.com/matteojose3112-bit/fintrack/actions/runs/52522912173) succeeded for the same commit.
 - [x] Reconcile the manual QA checklist with the latest verified baseline and correct the historical Pages run reference.
 - [ ] Execute manual browser/accessibility QA and record results.
 - [ ] Complete exact-money migration work for the legacy float-based API under issue #6; draft PR #60 is contract documentation only.
