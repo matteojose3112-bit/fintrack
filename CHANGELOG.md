@@ -1,6 +1,6 @@
 ## 2026-12-29 — Repository maintenance and QA gate
 
-- Recorded the latest verified main-branch CI run (#738): all four jobs passed, including PostgreSQL 16 integration; GitHub Pages deployment #80 succeeded for the same commit.
+- Recorded the latest verified main-branch CI run (#738): all four jobs passed, including PostgreSQL 16 integration; GitHub Pages deployment #100 succeeded for the same commit.
 - Clarified that automated CI and the browser-local demo do not establish production financial-data readiness or live integrations.
 - Added `docs/MANUAL_QA.md` with manual demo, accessibility, API security, tenant-isolation, ledger, migration, and release-gate checks; manual execution remains outstanding.
 - Kept the legacy floating-point API migration open: PR #60 is a draft contract/design document, not a runtime implementation.
