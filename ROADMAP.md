@@ -95,3 +95,15 @@ The checks cover repository code and the static browser-local demo. They do not 
 - [ ] Review open dependency and financial-domain PRs against current `main`; successful historical checks on older bases are not merge approval.
 
 No financial calculations, monetary schemas, migrations, production data, credentials, or hosted services were changed during this maintenance review.
+
+
+## Repository maintenance follow-up — 2026-12-29
+
+- [x] Verify latest `main` commit `01bbacbf8efbcd35bfb34b629920eea7fa273b7b` with all four CI jobs passing in [run #745](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157414).
+- [x] Verify GitHub Pages deployment [run #107](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157434) succeeded for the same commit.
+- [x] Reconcile the manual QA checklist with the latest verified baseline and correct the historical Pages run reference.
+- [ ] Execute manual browser/accessibility QA and record results.
+- [ ] Complete exact-money migration work for the legacy float-based API under issue #6; draft PR #60 is contract documentation only.
+- [ ] Continue security, tenant-isolation, ledger-edge-case, and migration backup/restore review under issue #63.
+
+These checks verify repository CI and Pages publication only. They do not establish production financial-data readiness, live integrations, or permission to migrate production data.
