@@ -19,10 +19,10 @@ Main commit: `d345a744687c13f6dc36de5b43c3f9970fffc27a`
 
 ## Latest automated baseline verified on 2026-12-29
 
-Main commit: `01bbacbf8efbcd35bfb34b629920eea7fa273b7b`
+Main commit: `57b1de57d6f64ebabcdc28296d23356854e5a655`
 
-- FinTrack CI [run #745](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157414) passed all four jobs, including PostgreSQL 16 integration.
-- GitHub Pages deployment [run #107](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157434) succeeded for the same commit.
+- FinTrack CI [run #749](https://github.com/matteojose3112-bit/fintrack/actions/runs/52522912254) passed all four jobs, including PostgreSQL 16 integration.
+- GitHub Pages deployment [run #111](https://github.com/matteojose3112-bit/fintrack/actions/runs/52522912173) succeeded for the same commit.
 
 Automated CI does not establish production API/database deployment, real financial integration, or completion of manual browser/accessibility QA.
 
