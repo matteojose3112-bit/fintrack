@@ -1,7 +1,7 @@
 ## 2026-12-29 — Latest main verification refresh
 
-- Verified current main commit `01bbacbf8efbcd35bfb34b629920eea7fa273b7b`: FinTrack CI run [#745](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157414) passed all four jobs, including PostgreSQL 16 integration.
-- Verified GitHub Pages deployment [#107](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157434) succeeded for the same commit.
+- Verified current main commit `57b1de57d6f64ebabcdc28296d23356854e5a655`: FinTrack CI run [#749](https://github.com/matteojose3112-bit/fintrack/actions/runs/52522912254) passed all four jobs, including PostgreSQL 16 integration.
+- Verified GitHub Pages deployment [#111](https://github.com/matteojose3112-bit/fintrack/actions/runs/52522912173) succeeded for the same commit.
 - Reconciled README, roadmap, and manual QA baseline; corrected the earlier ambiguous Pages run reference.
 - Manual QA, exact-money legacy API implementation, and platform security/tenant-isolation review remain open. No financial logic, schema, migrations, production data, credentials, or hosted services were changed.
 
