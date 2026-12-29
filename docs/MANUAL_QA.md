@@ -6,7 +6,7 @@
 
 This checklist is a release gate, not evidence that testing has been performed. Record the browser, OS, viewport, date, tester, result, and evidence for each executed item. Use synthetic records only. Do not connect real bank, brokerage, payment, or personal financial accounts.
 
-## Automated baseline verified on 2026-12-27
+## Earlier automated baseline verified on 2026-12-27
 
 Main commit: `d345a744687c13f6dc36de5b43c3f9970fffc27a`
 
@@ -15,7 +15,14 @@ Main commit: `d345a744687c13f6dc36de5b43c3f9970fffc27a`
   - React frontend tests and production build.
   - Backend compilation, SQLite migrations, and backend tests.
   - PostgreSQL 16 migrations and ledger/portfolio/settlement/reconciliation integration tests.
-- GitHub Pages deployment run #80? not asserted here; see the linked run in the README/Actions history.
+- GitHub Pages deployment run #100 succeeded for that same commit.
+
+## Latest automated baseline verified on 2026-12-29
+
+Main commit: `01bbacbf8efbcd35bfb34b629920eea7fa273b7b`
+
+- FinTrack CI [run #745](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157414) passed all four jobs, including PostgreSQL 16 integration.
+- GitHub Pages deployment [run #107](https://github.com/matteojose3112-bit/fintrack/actions/runs/52521157434) succeeded for the same commit.
 
 Automated CI does not establish production API/database deployment, real financial integration, or completion of manual browser/accessibility QA.
 
