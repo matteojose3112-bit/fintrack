@@ -86,7 +86,7 @@ The checks cover repository code and the static browser-local demo. They do not 
 ## Maintenance review — 2026-12-29
 
 - [x] Verify latest main commit `d345a744687c13f6dc36de5b43c3f9970fffc27a` and inspect the four-job FinTrack CI run #738; all four jobs passed.
-- [x] Verify GitHub Pages deployment run #80 succeeded for the same commit.
+- [x] Verify GitHub Pages deployment run #100 succeeded for the same commit.
 - [x] Reconfirm the public demo is browser-local and illustrative; no production API/database or live financial integration is claimed.
 - [x] Add a manual QA and release-gate checklist at [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
 - [ ] Execute and record desktop/tablet/mobile, keyboard/accessibility, and browser workflow QA.
