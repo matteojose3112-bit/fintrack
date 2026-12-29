@@ -81,3 +81,17 @@ The verified CI run confirms repository checks only. It does not represent a pro
 - [ ] Review open financial-domain changes against the latest `main` base and exact-money acceptance criteria before merging; successful checks on an older base are not sufficient for approval.
 
 The checks cover repository code and the static browser-local demo. They do not establish a production API/database deployment or live financial integration. Financial schema and migration changes remain subject to dedicated review; no hosted data was accessed or modified.
+
+
+## Maintenance review — 2026-12-29
+
+- [x] Verify latest main commit `d345a744687c13f6dc36de5b43c3f9970fffc27a` and inspect the four-job FinTrack CI run #738; all four jobs passed.
+- [x] Verify GitHub Pages deployment run #80 succeeded for the same commit.
+- [x] Reconfirm the public demo is browser-local and illustrative; no production API/database or live financial integration is claimed.
+- [x] Add a manual QA and release-gate checklist at [docs/MANUAL_QA.md](docs/MANUAL_QA.md).
+- [ ] Execute and record desktop/tablet/mobile, keyboard/accessibility, and browser workflow QA.
+- [ ] Complete security and tenant-isolation review, ledger-integrity edge cases, import API negative tests, and migration backup/restore review tracked in issue #63.
+- [ ] Complete the legacy API exact-money implementation and currency-aware migration for issue #6; draft PR #60 is contract documentation only.
+- [ ] Review open dependency and financial-domain PRs against current `main`; successful historical checks on older bases are not merge approval.
+
+No financial calculations, monetary schemas, migrations, production data, credentials, or hosted services were changed during this maintenance review.
